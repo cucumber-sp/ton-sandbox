@@ -586,7 +586,7 @@ export class Blockchain {
             {
                 getTransactions: (address: Address, opts) => this.getTransactions(address, opts),
                 getContract: (addr) => this.getContract(addr),
-                pushMessage: (msg) => this.defaultQueueManager.pushMessage(msg),
+                pushMessage: (msg, sendMode) => this.defaultQueueManager.pushMessage(msg, sendMode),
                 runGetMethod: (addr, method, args) => this.runGetMethod(addr, method, args),
                 pushTickTock: (on, which) => this.defaultQueueManager.pushTickTock(on, which),
                 openContract: <T extends Contract>(contract: T) => this.openContract(contract) as OpenedContract<T>,
@@ -611,7 +611,7 @@ export class Blockchain {
     sender(address: Address): Sender {
         return new BlockchainSender(
             {
-                pushMessage: (msg) => this.defaultQueueManager.pushMessage(msg),
+                pushMessage: (msg, sendMode) => this.defaultQueueManager.pushMessage(msg, sendMode),
             },
             address,
         );

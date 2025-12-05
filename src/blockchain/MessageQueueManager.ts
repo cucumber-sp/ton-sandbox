@@ -7,6 +7,7 @@ import {
     Message,
     OutActionChangeLibrary,
     OutActionSendMsg,
+    SendMode,
 } from '@ton/core';
 
 import { BlockchainTransaction, PendingMessage, SendMessageResult } from './Blockchain';
@@ -32,7 +33,7 @@ export class MessageQueueManager {
         },
     ) {}
 
-    public async pushMessage(message: Message | Cell) {
+    public async pushMessage(message: Message | Cell, sendMode?: SendMode) {
         const msg = message instanceof Cell ? loadMessage(message.beginParse()) : message;
         if (msg.info.type === 'external-out') {
             throw new Error('Cannot send external out message');
@@ -40,6 +41,7 @@ export class MessageQueueManager {
         await this.lock.with(async () => {
             this.messageQueue.push({
                 type: 'message',
+                mode: sendMode !== undefined ? Number(sendMode) : undefined,
                 ...msg,
             });
         });

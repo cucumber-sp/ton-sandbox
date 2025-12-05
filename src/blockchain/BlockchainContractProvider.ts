@@ -75,7 +75,7 @@ export class BlockchainContractProvider implements SandboxContractProvider {
                 },
             ): Promise<BlockchainTransaction[]>;
             getContract(address: Address): Promise<SmartContract>;
-            pushMessage(message: Message): Promise<void>;
+            pushMessage(message: Message, sendMode?: SendMode): Promise<void>;
             runGetMethod(address: Address, method: string, args: TupleItem[]): Promise<GetMethodResult>;
             pushTickTock(on: Address, which: TickOrTock): Promise<void>;
             openContract<T extends Contract>(contract: T): OpenedContract<T>;

@@ -1,4 +1,4 @@
-import { Address, Cell, Message, packExtraCurrencyDict, Sender, SenderArguments } from '@ton/core';
+import { Address, Cell, Message, packExtraCurrencyDict, Sender, SenderArguments, SendMode } from '@ton/core';
 
 /**
  * Sender for sandbox blockchain. For additional information see {@link Blockchain.sender}
@@ -6,30 +6,33 @@ import { Address, Cell, Message, packExtraCurrencyDict, Sender, SenderArguments 
 export class BlockchainSender implements Sender {
     constructor(
         private readonly blockchain: {
-            pushMessage(message: Message): Promise<void>;
+            pushMessage(message: Message, sendMode?: SendMode): Promise<void>;
         },
         readonly address: Address,
     ) {}
 
     async send(args: SenderArguments) {
-        await this.blockchain.pushMessage({
-            info: {
-                type: 'internal',
-                ihrDisabled: true,
-                ihrFee: 0n,
-                bounce: args.bounce ?? true,
-                bounced: false,
-                src: this.address,
-                dest: args.to,
-                value: {
-                    coins: args.value,
-                    other: args.extracurrency ? packExtraCurrencyDict(args.extracurrency) : undefined,
+        await this.blockchain.pushMessage(
+            {
+                info: {
+                    type: 'internal',
+                    ihrDisabled: true,
+                    ihrFee: 0n,
+                    bounce: args.bounce ?? true,
+                    bounced: false,
+                    src: this.address,
+                    dest: args.to,
+                    value: {
+                        coins: args.value,
+                        other: args.extracurrency ? packExtraCurrencyDict(args.extracurrency) : undefined,
+                    },
+                    forwardFee: 0n,
+                    createdAt: 0,
+                    createdLt: 0n,
                 },
-                forwardFee: 0n,
-                createdAt: 0,
-                createdLt: 0n,
+                body: args.body ?? new Cell(),
             },
-            body: args.body ?? new Cell(),
-        });
+            args.sendMode ?? undefined,
+        );
     }
 }
